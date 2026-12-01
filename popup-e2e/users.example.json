@@ -1,0 +1,25 @@
+{
+  "apiBaseUrl": "http://127.0.0.1:8000",
+  "users": {
+    "user1": {
+      "email": "user1@example.com",
+      "password": "CHANGE_ME",
+      "label": "Kullanıcı 1"
+    },
+    "user2": {
+      "email": "user2@example.com",
+      "password": "CHANGE_ME",
+      "label": "Kullanıcı 2"
+    },
+    "noCompany": {
+      "email": "nocompany@example.com",
+      "password": "CHANGE_ME",
+      "label": "Şirketsiz hesap"
+    },
+    "invalid": {
+      "email": "wrong@example.com",
+      "password": "bad-pass",
+      "label": "Hatalı giriş"
+    }
+  }
+}

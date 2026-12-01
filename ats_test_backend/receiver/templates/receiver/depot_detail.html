@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ candidate.name|default:candidate.linkedin_handle }} — Depo</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      color: #222;
+    }
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .topbar a { color: #4f67d8; font-size: 13px; }
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+    }
+    .flash {
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .flash.ok { background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; }
+    .flash.err { background: #fdecea; color: #b71c1c; border: 1px solid #ef9a9a; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin: 8px 0 4px;
+      color: #444;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="date"],
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #ced4da;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 8px;
+      font-family: inherit;
+    }
+    textarea { min-height: 72px; resize: vertical; }
+
+    button, .btn {
+      width: 100%;
+      padding: 10px 24px;
+      cursor: pointer;
+      background-color: #4f67d8;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+    button:hover { background-color: #3f55c4; }
+
+    h3 { margin: 0; text-align: center; font-size: 16px; }
+    h4 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 16px 0 8px;
+      font-size: 14px;
+    }
+
+    .rv-header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 32px;
+      margin-bottom: 12px;
+    }
+    .rv-header h3 { padding: 0 72px; }
+    button.rv-back-btn {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: auto;
+      margin: 0;
+      padding: 6px 14px;
+      border: 1px solid #c5cae9;
+      border-radius: 999px;
+      background: #eef0fa;
+      color: #3f51b5;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    button.rv-back-btn:hover {
+      background: #e3e7f8;
+      border-color: #9fa8da;
+      color: #303f9f;
+    }
+
+    .rv-photo {
+      display: block;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin: 0 auto 12px;
+      border: 3px solid #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,.15);
+    }
+    .hidden { display: none !important; }
+
+    .rv-card {
+      position: relative;
+      background: #f1f2f5;
+      border: 1px solid #e2e2e8;
+      border-radius: 12px;
+      padding: 12px 12px 4px;
+      margin-bottom: 12px;
+    }
+    .rv-del {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      line-height: 1;
+      font-size: 16px;
+      background: #fff;
+      color: #e53935;
+      border: 1px solid #f0d0d0;
+      border-radius: 6px;
+      margin: 0;
+    }
+    .rv-2col { display: flex; gap: 10px; }
+    .rv-2col > div { flex: 1; }
+    .rv-mini {
+      width: auto;
+      padding: 4px 12px;
+      font-size: 12px;
+      margin: 0;
+      border-radius: 15px;
+    }
+    .rv-skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .rv-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #4f67d8;
+      color: #fff;
+      border-radius: 15px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .rv-badge-x {
+      width: auto;
+      padding: 0;
+      margin: 0;
+      background: transparent;
+      color: #fff;
+      font-weight: bold;
+      line-height: 1;
+      font-size: 14px;
+    }
+    .rv-add-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .rv-add-row input { margin-bottom: 0; }
+    .rv-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 2px 0 10px;
+    }
+    .rv-switch-row span { font-size: 12px; color: #555; }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; margin: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #ccc;
+      transition: .3s;
+      border-radius: 24px;
+    }
+    .slider:before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #fff;
+      transition: .3s;
+      border-radius: 50%;
+    }
+    .switch input:checked + .slider { background-color: #4f67d8; }
+    .switch input:checked + .slider:before { transform: translateX(20px); }
+
+    .meta {
+      text-align: center;
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 12px;
+      word-break: break-all;
+    }
+    details.raw {
+      margin-top: 20px;
+      background: #fff;
+      border-radius: 10px;
+      padding: 10px 12px;
+      border: 1px solid #e5e7eb;
+    }
+    details.raw summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: #555;
+    }
+    details.raw pre {
+      margin: 10px 0 0;
+      padding: 12px;
+      background: #111827;
+      color: #e5e7eb;
+      border-radius: 8px;
+      overflow: auto;
+      font-size: 11px;
+      max-height: 320px;
+    }
+
+    button.btn-pipeline {
+      background: #fff;
+      color: #4f67d8;
+      border: 2px solid #4f67d8;
+    }
+    button.btn-pipeline:hover { background: #eef0fa; color: #3f51b5; }
+    .pipeline-block { margin: 8px 0 20px; }
+    .pipeline-block h4 { margin: 16px 0 8px; }
+    table.app-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+    table.app-table th, table.app-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 12px;
+      vertical-align: middle;
+    }
+    table.app-table th {
+      background: #f9fafb;
+      color: #6b7280;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+      font-size: 11px;
+    }
+    table.app-table tr:last-child td { border-bottom: none; }
+    table.app-table button {
+      width: auto;
+      margin: 0;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .app-empty {
+      padding: 16px;
+      text-align: center;
+      color: #6b7280;
+      background: #fff;
+      border-radius: 12px;
+      font-size: 13px;
+    }
+    td.actions { width: 1%; white-space: nowrap; }
+
+    .panel-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, .45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .panel-overlay.hidden { display: none; }
+    .panel {
+      background: #fff;
+      border-radius: 12px;
+      width: min(440px, 100%);
+      max-height: 90vh;
+      overflow: auto;
+      padding: 16px 18px 18px;
+      box-shadow: 0 12px 40px rgba(0,0,0,.18);
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .panel-head h3 { margin: 0; font-size: 16px; text-align: left; }
+    button.panel-close {
+      width: 32px;
+      padding: 0;
+      margin: 0;
+      background: #f3f4f6;
+      color: #374151;
+      font-size: 18px;
+      line-height: 32px;
+    }
+    button.panel-close:hover { background: #e5e7eb; }
+    .panel label { margin-top: 0; }
+    .panel select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #ced4da;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .panel select option:disabled { color: #9aa0a6; }
+    .act-pick { position: relative; margin-bottom: 12px; }
+    .act-pick-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    .act-pick-btn {
+      width: 100%; margin: 0; padding: 8px 10px; background: #fff; color: #222;
+      border: 1px solid #ced4da; border-radius: 8px; font-size: 13px; font-weight: 400; text-align: left; cursor: pointer;
+    }
+    .act-pick-list {
+      position: fixed; z-index: 40; background: #fff; border: 1px solid #ced4da;
+      border-radius: 8px; max-height: 220px; overflow: auto;
+    }
+    .act-pick-item {
+      display: block; width: 100%; margin: 0; padding: 8px 10px; border: none; border-radius: 0;
+      background: #fff; color: #222; font-size: 13px; font-weight: 400; text-align: left; cursor: pointer;
+      transition: none;
+    }
+    .act-pick-item.is-used { color: #9aa0a6; cursor: default; }
+    .act-pick-item:hover, .act-pick-item.is-used:hover { background: #4f67d8; color: #fff; }
+    .panel-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .panel-actions button { margin: 0; width: auto; flex: 1; }
+    button.btn-ghost {
+      background: #e5e7eb;
+      color: #333;
+    }
+    button.btn-ghost:hover { background: #d1d5db; }
+    .panel .hint { font-size: 13px; color: #6b7280; margin: 0 0 8px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="/">← Depo listesi</a>
+    {% include "receiver/depot_company_bar.html" %}
+  </div>
+
+  <div class="wrap">
+    {% if success %}<div class="flash ok">{{ success }}</div>{% endif %}
+    {% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+
+    <form id="depotForm" method="post" action="/depot/{{ candidate.id }}/">
+      {% csrf_token %}
+      <input type="hidden" name="payload_json" id="payload_json" value="">
+
+      <div class="rv-header">
+        <button type="button" class="rv-back-btn" id="rvBackBtn">Geri</button>
+        <h3>Aday İnceleme</h3>
+      </div>
+
+      <div class="meta">
+        ID {{ candidate.id }} · {{ candidate.company.name }} · /{{ candidate.linkedin_handle }}
+      </div>
+
+      <img id="rvImage" class="rv-photo hidden" alt="Profil">
+
+      <label>Ad Soyad</label>
+      <input type="text" id="rvName" placeholder="Ad Soyad">
+
+      <label>E-posta</label>
+      <input type="email" id="rvEmail" placeholder="E-posta">
+
+      <label>Konum</label>
+      <input type="text" id="rvLocation" placeholder="Konum">
+
+      <h4><span>Yetenekler</span></h4>
+      <div id="rvSkills" class="rv-skills"></div>
+      <div class="rv-add-row">
+        <input type="text" id="rvSkillInput" placeholder="Yetenek ekle">
+        <button type="button" id="rvAddSkill" class="rv-mini">+</button>
+      </div>
+
+      <h4><span>Eğitim</span><button type="button" id="rvAddEdu" class="rv-mini">+ Ekle</button></h4>
+      <div id="rvEducation"></div>
+
+      <h4><span>Deneyim</span><button type="button" id="rvAddExp" class="rv-mini">+ Ekle</button></h4>
+      <div id="rvExperience"></div>
+
+      <h4><span>Diller</span><button type="button" id="rvAddLang" class="rv-mini">+ Ekle</button></h4>
+      <div id="rvLanguages"></div>
+
+      <button type="submit" id="rvSaveBtn">Değişiklikleri Kaydet</button>
+      <button type="button" class="btn-pipeline" id="startPipelineBtn">İşe alım süreci başlat</button>
+    </form>
+
+    <div class="pipeline-block">
+      <h4><span>İş akışları</span></h4>
+      {% if applications %}
+      <table class="app-table">
+        <thead>
+          <tr>
+            <th>İş</th>
+            <th>Aktivite</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for app in applications %}
+          <tr>
+            <td><a href="/jobs/{{ app.job_id }}/">{{ app.job.title }}</a></td>
+            <td>{{ app.activity.name }}</td>
+            <td class="actions">
+              <button
+                type="button"
+                class="update-app-btn"
+                data-app-id="{{ app.id }}"
+                data-job-title="{{ app.job.title }}"
+                data-activity-id="{{ app.activity_id }}"
+                data-activity-name="{{ app.activity.name }}"
+                data-used-ids="{{ app.used_activity_ids|join:"," }}"
+              >Güncelle</button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="app-empty">Bu aday henüz bir iş akışında değil.</div>
+      {% endif %}
+    </div>
+
+    <div id="pipelinePanel" class="panel-overlay hidden" aria-hidden="true">
+      <div class="panel" role="dialog" aria-modal="true">
+        <div class="panel-head">
+          <h3 id="panelTitle">İşe alım süreci başlat</h3>
+          <button type="button" class="panel-close" id="panelClose" aria-label="Kapat">×</button>
+        </div>
+
+        <form id="startProcessForm" method="post" action="/depot/{{ candidate.id }}/start-process/">
+          {% csrf_token %}
+          <div id="startStep1">
+            {% if available_jobs %}
+            <label for="startJob">İş</label>
+            <select name="job_id" id="startJob">
+              <option value="">İş seç…</option>
+              {% for j in available_jobs %}
+              <option value="{{ j.id }}">{{ j.title }}</option>
+              {% endfor %}
+            </select>
+            <div class="panel-actions">
+              <button type="button" class="btn-ghost" id="startCancel1">İptal</button>
+              <button type="button" id="startNext">İleri</button>
+            </div>
+            {% else %}
+            <p class="hint">Atanabilecek iş kalmadı. Tüm ilanlarda zaten bu aday var.</p>
+            <div class="panel-actions">
+              <button type="button" class="btn-ghost" id="startCancelEmpty">Kapat</button>
+            </div>
+            {% endif %}
+          </div>
+          <div id="startStep2" class="hidden">
+            <p class="hint" id="startJobHint"></p>
+            <label for="startActivity">Aktivite</label>
+            <select name="activity_id" id="startActivity">
+              <option value="">Aktivite seç…</option>
+              {% for a in activities %}
+              <option value="{{ a.id }}">{{ a.name }}</option>
+              {% endfor %}
+            </select>
+            <div class="panel-actions">
+              <button type="button" class="btn-ghost" id="startBack">Geri</button>
+              <button type="submit">Başlat</button>
+            </div>
+          </div>
+        </form>
+
+        <form id="updateProcessForm" class="hidden" method="post" action="">
+          {% csrf_token %}
+          <p class="hint" id="updateJobHint"></p>
+          <label for="updateActivity">Aktivite</label>
+          <select name="activity_id" id="updateActivity" required>
+            <option value="">Aktivite seç…</option>
+            {% for a in activities %}
+            <option value="{{ a.id }}">{{ a.name }}</option>
+            {% endfor %}
+          </select>
+          <div class="panel-actions">
+            <button type="button" class="btn-ghost" id="updateCancel">İptal</button>
+            <button type="submit">Kaydet</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <details class="raw">
+      <summary>Ham JSON (salt okunur)</summary>
+      <pre>{{ payload_pretty }}</pre>
+    </details>
+  </div>
+
+  {{ review_model|json_script:"reviewModelData" }}
+  <script>
+// Depo aday detayı: inceleme formu + işe alım süreci paneli (popup ile aynı akış).
+(function () {
+  let reviewModel = null;
+
+  // Geçilmiş satırları özel menüde gösterir: hover mavi, tıklanınca seçilmez.
+  function mountActivityPick(select) {
+    if (!select) return;
+    let wrap = select.closest(".act-pick");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.className = "act-pick";
+      select.parentNode.insertBefore(wrap, select);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "act-pick-btn";
+      const list = document.createElement("div");
+      list.className = "act-pick-list";
+      list.hidden = true;
+      wrap.append(btn, list, select);
+    }
+    select.classList.add("act-pick-native");
+    const btn = wrap.querySelector(".act-pick-btn");
+    const list = wrap.querySelector(".act-pick-list");
+    list.innerHTML = "";
+    [...select.options].forEach((opt) => {
+      const used = !!opt.disabled;
+      const row = document.createElement(used ? "div" : "button");
+      if (!used) row.type = "button";
+      row.className = "act-pick-item" + (used ? " is-used" : "");
+      row.textContent = opt.textContent;
+      if (used) {
+        row.addEventListener("click", (e) => e.stopPropagation());
+      } else {
+        row.addEventListener("click", (e) => {
+          e.stopPropagation();
+          select.value = opt.value;
+          btn.textContent = opt.textContent;
+          list.hidden = true;
+        });
+      }
+      list.append(row);
+    });
+    const cur = select.options[select.selectedIndex];
+    btn.textContent = (cur && cur.textContent) || "";
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const willOpen = list.hidden;
+      document.querySelectorAll(".act-pick-list").forEach((el) => { el.hidden = true; });
+      if (!willOpen) return;
+      const r = btn.getBoundingClientRect();
+      list.style.left = r.left + "px";
+      list.style.top = r.bottom + 4 + "px";
+      list.style.width = r.width + "px";
+      list.hidden = false;
+    };
+  }
+  document.addEventListener("click", () => {
+    document.querySelectorAll(".act-pick-list").forEach((el) => { el.hidden = true; });
+  });
+
+  // createElement + attribute + children ile güvenli DOM üretir; scraped metin innerHTML’e yazılmaz.
+  function h(tag, attrs, ...children) {
+    const e = document.createElement(tag);
+    attrs = attrs || {};
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === "class") e.className = v;
+      else if (k === "value") e.value = v;
+      else if (k === "checked") e.checked = !!v;
+      else e.setAttribute(k, v);
+    }
+    for (const c of children) {
+      if (c == null) continue;
+      e.append(typeof c === "string" ? document.createTextNode(c) : c);
+    }
+    return e;
+  }
+
+  // Form satırı için label + input’u saran küçük bir grup elemanı oluşturur.
+  function fieldGroup(labelText, input) {
+    return h("div", {}, h("label", {}, labelText), input);
+  }
+
+  // Yetenek rozeti ekler; çarpı ile kaldırılır. dataset.name kaydetmede payload’a okunur.
+  function addSkillBadge(name) {
+    const clean = (name || "").trim();
+    if (!clean) return;
+    const x = h("button", { type: "button", class: "rv-badge-x", title: "Kaldır" }, "×");
+    const badge = h("span", { class: "rv-badge" }, clean + " ", x);
+    badge.dataset.name = clean;
+    x.addEventListener("click", () => badge.remove());
+    document.getElementById("rvSkills").append(badge);
+  }
+
+  // Eğitim kartı ekler: okul, bölüm, düzey, tarihler. Sil butonu kartı DOM’dan kaldırır.
+  function addEducationCard(edu) {
+    edu = edu || {};
+    const inst = h("input", { type: "text", class: "rv-edu-inst", value: edu.institution || "", placeholder: "Okul" });
+    const area = h("input", { type: "text", class: "rv-edu-area", value: edu.area || "", placeholder: "Bölüm" });
+    const type = h("input", { type: "text", class: "rv-edu-type", value: edu.studyType || "", placeholder: "Eğitim düzeyi" });
+    const start = h("input", { type: "date", class: "rv-edu-start", value: edu.startDate || "" });
+    const end = h("input", { type: "date", class: "rv-edu-end", value: edu.endDate || "" });
+    const del = h("button", { type: "button", class: "rv-del", title: "Sil" }, "×");
+    const card = h("div", { class: "rv-card" },
+      del,
+      fieldGroup("Okul", inst),
+      fieldGroup("Bölüm", area),
+      fieldGroup("Eğitim düzeyi", type),
+      h("div", { class: "rv-2col" }, fieldGroup("Başlangıç", start), fieldGroup("Bitiş", end))
+    );
+    del.addEventListener("click", () => card.remove());
+    document.getElementById("rvEducation").append(card);
+  }
+
+  // Deneyim kartı ekler. Halen çalışıyor işaretliyse bitiş tarihi kilitlenir ve boşaltılır.
+  function addExperienceCard(exp) {
+    exp = exp || {};
+    const title = h("input", { type: "text", class: "rv-exp-title", value: exp.position || "", placeholder: "Ünvan" });
+    const company = h("input", { type: "text", class: "rv-exp-company", value: exp.company || "", placeholder: "Şirket" });
+    const start = h("input", { type: "date", class: "rv-exp-start", value: exp.startDate || "" });
+    const end = h("input", { type: "date", class: "rv-exp-end", value: exp.endDate || "" });
+    const current = h("input", { type: "checkbox", class: "rv-exp-current" });
+    const desc = h("textarea", { class: "rv-exp-desc", placeholder: "Açıklama" }, exp.summary || "");
+    const del = h("button", { type: "button", class: "rv-del", title: "Sil" }, "×");
+
+    if (exp.startDate && !exp.endDate) current.checked = true;
+    // Halen çalışıyor işaretliyken bitiş tarihini kilitler ve boşaltır.
+    const syncCurrent = () => { end.disabled = current.checked; if (current.checked) end.value = ""; };
+    current.addEventListener("change", syncCurrent);
+    syncCurrent();
+
+    const card = h("div", { class: "rv-card" },
+      del,
+      fieldGroup("Ünvan", title),
+      fieldGroup("Şirket", company),
+      h("div", { class: "rv-2col" }, fieldGroup("Başlangıç", start), fieldGroup("Bitiş", end)),
+      h("div", { class: "rv-switch-row" },
+        h("span", {}, "Halen çalışıyor"),
+        h("label", { class: "switch" }, current, h("span", { class: "slider" }))
+      ),
+      fieldGroup("Açıklama", desc)
+    );
+    del.addEventListener("click", () => card.remove());
+    document.getElementById("rvExperience").append(card);
+  }
+
+  // Dil kartı ekler: dil adı ve seviye; silinebilir.
+  function addLanguageCard(lang) {
+    lang = lang || {};
+    const name = h("input", { type: "text", class: "rv-lang-name", value: lang.language || "", placeholder: "Dil" });
+    const level = h("input", { type: "text", class: "rv-lang-level", value: lang.fluency || "", placeholder: "Seviye" });
+    const del = h("button", { type: "button", class: "rv-del", title: "Sil" }, "×");
+    const card = h("div", { class: "rv-card" },
+      del,
+      h("div", { class: "rv-2col" }, fieldGroup("Dil", name), fieldGroup("Seviye", level))
+    );
+    del.addEventListener("click", () => card.remove());
+    document.getElementById("rvLanguages").append(card);
+  }
+
+  // İnceleme formunu verilen modelle doldurur; önceki kartları temizleyip yeniden çizer.
+  function renderReview(model) {
+    reviewModel = model;
+    document.getElementById("rvName").value = (model.basics && model.basics.name) || "";
+    document.getElementById("rvEmail").value = (model.basics && model.basics.email) || "";
+    document.getElementById("rvLocation").value = (model.basics && model.basics.location) || "";
+
+    const img = document.getElementById("rvImage");
+    if (model.basics && model.basics.image) {
+      img.src = model.basics.image;
+      img.classList.remove("hidden");
+    } else {
+      img.classList.add("hidden");
+    }
+
+    document.getElementById("rvSkills").innerHTML = "";
+    document.getElementById("rvEducation").innerHTML = "";
+    document.getElementById("rvExperience").innerHTML = "";
+    document.getElementById("rvLanguages").innerHTML = "";
+
+    (model.skills || []).forEach(addSkillBadge);
+    (model.education || []).forEach(addEducationCard);
+    (model.work || []).forEach(addExperienceCard);
+    (model.languages || []).forEach(addLanguageCard);
+  }
+
+  // Formdaki alanları Candidate.payload JSON’una okur. Boş başlangıçlı işler ve kurumsuz eğitimler girmez.
+  function collectPayloadFromForm() {
+    const skills = [...document.querySelectorAll("#rvSkills .rv-badge")]
+      .map((b) => (b.dataset.name || "").trim()).filter(Boolean).map((name) => ({ name }));
+
+    const education = [...document.querySelectorAll("#rvEducation .rv-card")].map((c) => ({
+      institution: c.querySelector(".rv-edu-inst").value.trim(),
+      area: c.querySelector(".rv-edu-area").value.trim(),
+      studyType: c.querySelector(".rv-edu-type").value.trim(),
+      startDate: c.querySelector(".rv-edu-start").value || null,
+      endDate: c.querySelector(".rv-edu-end").value || null,
+      score: ""
+    })).filter((e) => e.institution);
+
+    const work = [...document.querySelectorAll("#rvExperience .rv-card")].map((c) => {
+      const current = c.querySelector(".rv-exp-current").checked;
+      return {
+        name: c.querySelector(".rv-exp-company").value.trim(),
+        position: c.querySelector(".rv-exp-title").value.trim(),
+        startDate: c.querySelector(".rv-exp-start").value || null,
+        endDate: current ? null : (c.querySelector(".rv-exp-end").value || null),
+        summary: c.querySelector(".rv-exp-desc").value.trim()
+      };
+    }).filter((w) => w.startDate && (w.name || w.position));
+
+    const languages = [...document.querySelectorAll("#rvLanguages .rv-card")].map((c) => ({
+      language: c.querySelector(".rv-lang-name").value.trim(),
+      fluency: c.querySelector(".rv-lang-level").value.trim()
+    })).filter((l) => l.language);
+
+    return {
+      basics: {
+        email: document.getElementById("rvEmail").value.trim(),
+        name: document.getElementById("rvName").value.trim().substring(0, 100),
+        summary: reviewModel && reviewModel.basics ? (reviewModel.basics.summary || "") : "",
+        image: reviewModel && reviewModel.basics ? (reviewModel.basics.image || "") : "",
+        profiles: [{ url: reviewModel ? (reviewModel.profileUrl || "") : "" }],
+        location: {
+          address: document.getElementById("rvLocation").value.trim(),
+          city: "",
+          country: ""
+        }
+      },
+      skills,
+      languages,
+      education,
+      work
+    };
+  }
+
+  const rawEl = document.getElementById("reviewModelData");
+  let model;
+  try { model = JSON.parse(rawEl.textContent); } catch (e) { model = { basics: {}, skills: [], education: [], work: [], languages: [] }; }
+  renderReview(model);
+
+  document.getElementById("rvBackBtn").addEventListener("click", () => {
+    window.location.href = "/";
+  });
+
+  // Input’taki yetenek adını rozet olarak ekler ve alanı temizler.
+  const addSkillFromInput = () => {
+    addSkillBadge(document.getElementById("rvSkillInput").value);
+    document.getElementById("rvSkillInput").value = "";
+    document.getElementById("rvSkillInput").focus();
+  };
+  document.getElementById("rvAddSkill").addEventListener("click", addSkillFromInput);
+  document.getElementById("rvSkillInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); addSkillFromInput(); }
+  });
+  document.getElementById("rvAddEdu").addEventListener("click", () => addEducationCard());
+  document.getElementById("rvAddExp").addEventListener("click", () => addExperienceCard());
+  document.getElementById("rvAddLang").addEventListener("click", () => addLanguageCard());
+
+  document.getElementById("depotForm").addEventListener("submit", () => {
+    document.getElementById("payload_json").value = JSON.stringify(collectPayloadFromForm());
+  });
+
+  const panel = document.getElementById("pipelinePanel");
+  const startForm = document.getElementById("startProcessForm");
+  const updateForm = document.getElementById("updateProcessForm");
+  const startStep1 = document.getElementById("startStep1");
+  const startStep2 = document.getElementById("startStep2");
+  const startJob = document.getElementById("startJob");
+  const startActivity = document.getElementById("startActivity");
+  const panelTitle = document.getElementById("panelTitle");
+
+  // Süreç overlay’ini kapatır; başlat/güncelle adımlarını ve select değerlerini sıfırlar.
+  function closePanel() {
+    panel.classList.add("hidden");
+    panel.setAttribute("aria-hidden", "true");
+    startForm.classList.remove("hidden");
+    updateForm.classList.add("hidden");
+    if (startStep1) startStep1.classList.remove("hidden");
+    if (startStep2) startStep2.classList.add("hidden");
+    if (startJob) startJob.value = "";
+    if (startActivity) startActivity.value = "";
+    panelTitle.textContent = "İşe alım süreci başlat";
+  }
+
+  // Hazırlanmış süreç panelini görünür yapar.
+  function openPanel() {
+    panel.classList.remove("hidden");
+    panel.setAttribute("aria-hidden", "false");
+  }
+
+  document.getElementById("startPipelineBtn").addEventListener("click", () => {
+    closePanel();
+    panelTitle.textContent = "İşe alım süreci başlat";
+    startForm.classList.remove("hidden");
+    updateForm.classList.add("hidden");
+    openPanel();
+  });
+
+  document.getElementById("panelClose").addEventListener("click", closePanel);
+  ["startCancel1", "startCancelEmpty", "updateCancel"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("click", closePanel);
+  });
+  panel.addEventListener("click", (e) => {
+    if (e.target === panel) closePanel();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !panel.classList.contains("hidden")) closePanel();
+  });
+
+  const startNext = document.getElementById("startNext");
+  if (startNext) {
+    startNext.addEventListener("click", () => {
+      if (!startJob.value) {
+        startJob.focus();
+        return;
+      }
+      const label = startJob.options[startJob.selectedIndex].textContent;
+      document.getElementById("startJobHint").textContent = "İş: " + label;
+      startStep1.classList.add("hidden");
+      startStep2.classList.remove("hidden");
+    });
+  }
+  const startBack = document.getElementById("startBack");
+  if (startBack) {
+    startBack.addEventListener("click", () => {
+      startStep2.classList.add("hidden");
+      startStep1.classList.remove("hidden");
+    });
+  }
+  startForm.addEventListener("submit", (e) => {
+    if (!startJob || !startJob.value || !startActivity || !startActivity.value || startStep2.classList.contains("hidden")) {
+      e.preventDefault();
+    }
+  });
+  updateForm.addEventListener("submit", (e) => {
+    const sel = document.getElementById("updateActivity");
+    if (!sel || !sel.value) e.preventDefault();
+  });
+
+  document.querySelectorAll(".update-app-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      panelTitle.textContent = "İş akışını güncelle";
+      startForm.classList.add("hidden");
+      updateForm.classList.remove("hidden");
+      updateForm.action = "/depot/{{ candidate.id }}/applications/" + btn.dataset.appId + "/";
+      const currentName = btn.dataset.activityName || "";
+      const used = new Set(
+        String(btn.dataset.usedIds || "")
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      );
+      document.getElementById("updateJobHint").textContent =
+        "İş: " + btn.dataset.jobTitle + (currentName ? " · Şu an: " + currentName : "");
+      const sel = document.getElementById("updateActivity");
+      [...sel.options].forEach((opt) => {
+        if (!opt.value) return;
+        if (!opt.dataset.baseLabel) opt.dataset.baseLabel = opt.textContent.replace(/ \(Geçildi\)$/, "");
+        const passed = used.has(opt.value);
+        opt.disabled = passed;
+        opt.textContent = passed ? opt.dataset.baseLabel + " (Geçildi)" : opt.dataset.baseLabel;
+      });
+      sel.value = "";
+      mountActivityPick(sel);
+      openPanel();
+    });
+  });
+})();
+  </script>
+</body>
+</html>

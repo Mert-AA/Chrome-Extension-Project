@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="tr" class="history-layout">
+<head>
+  <meta charset="utf-8" />
+  <title>Adaylar sahnesi</title>
+  <link rel="stylesheet" href="../Project_Talent_Trove/popup/popup.css" />
+  <style>
+    html, body { height: 600px; overflow: hidden; }
+    #appFrame, #popupChrome {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+    }
+    #popupChrome.dimmed {
+      filter: blur(1px) brightness(0.72);
+      pointer-events: none;
+    }
+    .scrape-blocker {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(20, 24, 40, 0.4);
+    }
+    .scrape-blocker.hidden { display: none; }
+    .scrape-blocker button {
+      width: auto;
+      min-width: 180px;
+      margin: 0;
+      padding: 10px 22px;
+      background: #eee;
+      color: #333;
+      pointer-events: auto;
+    }
+    .scrape-blocker button:hover { background: #e0e0e0; }
+    .handover-ring {
+      outline: 2px solid #4f67d8;
+      outline-offset: 2px;
+    }
+    button.handover-ring,
+    .hist-item.handover-ring,
+    input.handover-ring,
+    textarea.handover-ring,
+    select.handover-ring {
+      animation: handover-press-blink .25s linear infinite;
+    }
+    input.handover-ring,
+    textarea.handover-ring,
+    select.handover-ring {
+      outline: 2px solid #4f67d8;
+      outline-offset: 2px;
+    }
+    .job-pick-menu {
+      position: fixed;
+      z-index: 80;
+      margin: 0;
+      padding: 1px 0;
+      background: #fff;
+      border: 1px solid #767676;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
+      font: 13px "Segoe UI", Arial, sans-serif;
+    }
+    .job-pick-menu button {
+      display: block;
+      width: 100%;
+      margin: 0;
+      padding: 1px 6px;
+      border: 0;
+      border-radius: 0;
+      background: #fff;
+      color: #000;
+      font: inherit;
+      line-height: 1.45;
+      text-align: left;
+    }
+    .job-pick-menu button.is-current,
+    .job-pick-menu button.is-hover,
+    .job-pick-menu button:hover {
+      background: #0078d7;
+      color: #fff;
+    }
+    @keyframes handover-press-blink {
+      0%, 49.9% { outline-color: #4f67d8; box-shadow: 0 0 0 3px rgba(79, 103, 216, .35); }
+      50%, 100% { outline-color: transparent; box-shadow: none; }
+    }
+    .toast-dock:empty { display: none; padding: 0; }
+    .ask-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: rgba(0, 0, 0, .45);
+    }
+    .ask-overlay.hidden { display: none; }
+    .ask-box {
+      background: #fff;
+      color: #222;
+      border-radius: 8px;
+      padding: 16px;
+      max-width: 280px;
+      font-size: 13px;
+      line-height: 1.45;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, .3);
+    }
+    .ask-box .ask-title { font-weight: 700; margin-bottom: 8px; }
+    .ask-box .ask-text { margin: 0 0 8px; color: #555; word-break: break-word; white-space: pre-line; }
+    .ask-box .ask-warn { margin: 0 0 10px; color: #555; }
+    .ask-box .ask-btns { display: flex; gap: 8px; }
+    .ask-box .ask-btns button {
+      flex: 1;
+      width: auto;
+      margin: 0;
+      padding: 8px;
+      font-size: 13px;
+    }
+    .ask-box .ask-no { background: #eee; color: #333; }
+    .ask-box .ask-yes-danger { background: #b00020; color: #fff; }
+    .ask-box .ask-btns button.is-pressing {
+      outline: 3px solid #4f67d8;
+      outline-offset: 2px;
+      animation: handover-press-blink .25s linear infinite;
+    }
+    .ask-box .ask-extra {
+      max-height: 200px;
+      overflow: auto;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 6px 8px;
+      margin: 0 0 10px;
+      background: #fafafa;
+      font-size: 12px;
+    }
+    .ask-box .ask-extra.hidden { display: none; }
+    .ask-box .ask-extra-row { padding: 4px 0; border-bottom: 1px solid #eee; word-break: break-word; }
+    .ask-box .ask-extra-row:last-child { border-bottom: none; }
+    .ask-box .ask-extra-tag { font-size: 11px; color: #6b7280; margin-top: 1px; }
+    .ask-box .ask-yes-scrape { background: #4f67d8; color: #fff; }
+    #popupChrome.handover-form .app-header,
+    #popupChrome.handover-form .app-tabs,
+    #popupChrome.handover-form .content {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+    #appFrame { position: relative; }
+    .review-lock {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px;
+    }
+    .review-lock.hidden { display: none; }
+    .review-lock button {
+      width: auto;
+      min-width: 180px;
+      margin: 0;
+      background: #eee;
+      color: #333;
+    }
+    .review-lock p {
+      margin: 6px 0 0;
+      max-width: 240px;
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #222;
+    }
+  </style>
+</head>
+<body class="history-layout" data-page="history">
+  <div id="appFrame">
+    <div id="popupChrome">
+      <div class="app-header">
+        <span class="logo-badge"><img src="../Project_Talent_Trove/icons/logo.png" alt="Talent Trove" /></span>
+        <span class="title">Talent Trove</span>
+        <div class="app-header-actions">
+          <button type="button" id="historyRefreshBtn" class="hist-refresh" title="Yenile" aria-label="Yenile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <nav id="appTabs" class="app-tabs" aria-label="Sayfalar">
+        <button type="button" data-tab="tarama">Tarama</button>
+        <button type="button" data-tab="adaylar" id="tabAdaylar" class="app-tab-adaylar is-active" aria-label="Adaylar">
+          Adaylar
+          <span id="historyBtnDraftHint" class="app-tab-badge">6</span>
+        </button>
+        <button type="button" data-tab="pozisyonlar">Pozisyonlar</button>
+        <button type="button" data-tab="surecler">Süreçler</button>
+        <button type="button" data-tab="cikis" class="app-tab-exit">Çıkış</button>
+      </nav>
+      <div class="content">
+        <div id="loginView" class="hidden">
+          <h3>Giriş Yap</h3>
+          <input type="email" placeholder="E-posta" autocomplete="off" disabled>
+          <input type="password" placeholder="Şifre" autocomplete="off" disabled>
+          <button type="button" disabled>Giriş</button>
+        </div>
+        <div id="scrapeView" class="hidden">
+          <h3>Tarama sürüyor</h3>
+          <div class="scrape-box">
+            <div class="scrape-label">Durum</div>
+            <p id="scrapeProgressMsg" class="scrape-msg">Profil verileri çekiliyor...</p>
+          </div>
+          <button type="button" id="scrapeCancelBtn">Taramayı İptal Et</button>
+        </div>
+        <div id="historyView">
+          <div id="histFilters" class="hist-filters">
+            <input type="search" id="histSearch" placeholder="Ad veya profil ara..." autocomplete="off">
+            <div class="hist-filter-row">
+              <select id="histFilterStatus" aria-label="Durum filtresi">
+                <option value="all">Tümü (durum)</option>
+                <option value="draft">Taslak</option>
+                <option value="sent">Gönderildi</option>
+              </select>
+              <select id="histFilterDepot" aria-label="Depo filtresi">
+                <option value="all">Tümü (kayıt)</option>
+                <option value="present">Şirkette kayıtlı</option>
+                <option value="absent">Yalnızca taslak</option>
+              </select>
+            </div>
+          </div>
+          <div id="historyList" class="hist-list"></div>
+          <div id="historyBulkBar" class="hist-bulk-bar hidden">
+            <div class="hist-bulk-actions">
+              <button type="button" id="historyBulkScrapeBtn">Tara</button>
+              <div id="historyBulkDelWrap" class="hist-bulk-del-wrap">
+                <button type="button" id="historyBulkDelBtn">Sil</button>
+              </div>
+            </div>
+            <button type="button" id="historyBulkClearBtn">Seçimleri kaldır</button>
+          </div>
+        </div>
+        <div id="reviewView" class="hidden">
+          <div class="rv-header">
+            <button type="button" class="rv-back-btn rv-back">Geri</button>
+            <h3>Aday İnceleme</h3>
+          </div>
+          <img id="rvImage" class="rv-photo hidden" alt="Profil">
+          <label>Ad Soyad</label>
+          <input type="text" id="rvName" placeholder="Ad Soyad">
+          <label>E-posta</label>
+          <input type="email" id="rvEmail" placeholder="E-posta">
+          <label>Konum</label>
+          <input type="text" id="rvLocation" placeholder="Konum">
+          <h4><span>Yetenekler</span></h4>
+          <div id="rvSkills" class="rv-skills"></div>
+          <div class="rv-add-row">
+            <input type="text" id="rvSkillInput" placeholder="Yetenek ekle">
+            <button type="button" id="rvAddSkill" class="rv-mini">+</button>
+          </div>
+          <h4><span>Eğitim</span><button type="button" id="rvAddEdu" class="rv-mini">+ Ekle</button></h4>
+          <div id="rvEducation"></div>
+          <h4><span>Deneyim</span><button type="button" id="rvAddExp" class="rv-mini">+ Ekle</button></h4>
+          <div id="rvExperience"></div>
+          <h4><span>Diller</span><button type="button" id="rvAddLang" class="rv-mini">+ Ekle</button></h4>
+          <div id="rvLanguages"></div>
+          <button id="rvSaveBtn">Adayı Kaydet</button>
+          <button type="button" id="rvFetchDepotBtn" class="hidden">Kayıtlı olanı Getir</button>
+          <span class="link rv-back" id="rvBackLink">Geri</span>
+        </div>
+      </div>
+    </div>
+    <div id="loginBlocker" class="scrape-blocker hidden">
+      <button type="button" id="loginResetBtn">Sahneyi sıfırla</button>
+    </div>
+    <div id="capsuleDock" class="capsule-dock" aria-live="polite">
+      <div id="status"></div>
+      <div id="toastDock" class="toast-dock" aria-live="polite"></div>
+    </div>
+    <div id="askOverlay" class="ask-overlay hidden">
+      <div class="ask-box">
+        <div class="ask-title" id="askTitle"></div>
+        <p class="ask-text" id="askText"></p>
+        <p class="ask-warn hidden" id="askWarn"></p>
+        <div id="askExtra" class="ask-extra hidden"></div>
+        <div class="ask-btns">
+          <button type="button" class="ask-no" id="askNo"></button>
+          <button type="button" class="ask-yes-danger" id="askYes"></button>
+        </div>
+      </div>
+    </div>
+    <div id="reviewLock" class="review-lock hidden">
+      <button type="button" id="rvBackBtn">Geri</button>
+      <button type="button" id="reviewFormResetBtn">Sahneyi sıfırla</button>
+      <p>Bu sayfanın incelemesi başka bölümde.</p>
+    </div>
+  </div>
+  <script src="../Project_Talent_Trove/popup/form-model.js"></script>
+  <script src="../Project_Talent_Trove/popup/form-ui.js"></script>
+  <script src="stage-play.js"></script>
+  <script src="adaylar-stage.js"></script>
+</body>
+</html>

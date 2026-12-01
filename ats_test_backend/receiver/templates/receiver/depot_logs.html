@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Talent Trove — Başvuru log</title>
+  <style>
+    :root {
+      --bg: #f4f5f8;
+      --card: #fff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --accent: #4f67d8;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      padding: 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+      text-align: center;
+    }
+    nav.nav { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    nav.nav a {
+      padding: 6px 12px; border-radius: 999px; text-decoration: none;
+      font-size: 13px; font-weight: 600; background: #eef0fa; color: #3f51b5;
+    }
+    nav.nav a.active { background: var(--accent); color: #fff; }
+    h1 { margin: 0; font-size: 18px; }
+    .meta { color: var(--muted); font-size: 13px; }
+    main { padding: 20px 24px 40px; max-width: 1100px; margin: 0 auto; }
+    form.filter {
+      display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center; width: 100%;
+    }
+    form.filter input, form.filter select {
+      padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; background: #fff;
+    }
+    form.filter input { min-width: 200px; }
+    form.filter button, .btn {
+      padding: 8px 14px; border: none; border-radius: 8px; background: var(--accent);
+      color: #fff; font-weight: 600; cursor: pointer; font-size: 13px; text-decoration: none;
+    }
+    .btn.secondary { background: #e5e7eb; color: #333; }
+    .btn-del {
+      padding: 6px 10px; border: 1px solid #ef9a9a; border-radius: 8px;
+      background: #fdecea; color: #b71c1c; font-weight: 600; font-size: 12px; cursor: pointer;
+    }
+    td.actions { width: 1%; white-space: nowrap; }
+    table {
+      width: 100%; border-collapse: collapse; background: var(--card);
+      border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line); font-size: 13px; }
+    th {
+      background: #f9fafb; color: var(--muted); font-weight: 600; font-size: 12px;
+      text-transform: uppercase; letter-spacing: .02em;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafbff; }
+    .empty { padding: 40px; text-align: center; color: var(--muted); background: var(--card); border-radius: 12px; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    {% include "receiver/depot_company_bar.html" %}
+    <nav class="nav">
+      <a href="/">Adaylar</a>
+      <a href="/jobs/">İşler</a>
+      <a href="/activities/">Aktiviteler</a>
+      <a href="/applications/">Başvurular</a>
+      <a class="active" href="/logs/">Log</a>
+    </nav>
+    <div>
+      <h1>Depo — Başvuru log</h1>
+      <div class="meta">{% if filtered %}{{ shown }} / {{ total }} kayıt{% else %}{{ total }} kayıt{% endif %} (ApplicationLog)</div>
+    </div>
+    <form class="filter" method="get" action="/logs/">
+      <input type="search" name="q" value="{{ q }}" placeholder="Aday adı veya handle…">
+      <select name="job">
+        <option value="">Tüm işler</option>
+        {% for j in jobs %}
+        <option value="{{ j.id }}" {% if job_id == j.id|stringformat:"s" %}selected{% endif %}>{% if depot_all %}{{ j.company.name }} — {% endif %}{{ j.title }}</option>
+        {% endfor %}
+      </select>
+      <select name="activity">
+        <option value="">Tüm aktiviteler</option>
+        {% for a in activities %}
+        <option value="{{ a.id }}" {% if activity_id == a.id|stringformat:"s" %}selected{% endif %}>{{ a.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Filtrele</button>
+      {% if filtered %}<a class="btn secondary" href="/logs/">Temizle</a>{% endif %}
+    </form>
+  </header>
+  <main>
+    {% if logs %}
+    <table>
+      <thead>
+        <tr>
+          <th>Log ID</th>
+          {% if depot_all %}<th>Şirket</th>{% endif %}
+          <th>Başvuru</th>
+          <th>Aday</th>
+          <th>İş</th>
+          <th>Aktivite</th>
+          <th>Tarih</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td>{{ log.id }}</td>
+          {% if depot_all %}<td class="meta">{{ log.company.name }}</td>{% endif %}
+          <td><a href="/applications/">#{{ log.application_id }}</a></td>
+          <td><a href="/depot/{{ log.application.candidate_id }}/">{{ log.application.candidate.name|default:log.application.candidate.linkedin_handle }}</a></td>
+          <td>{{ log.job.title }}</td>
+          <td>{{ log.activity.name }}</td>
+          <td class="meta">{{ log.changed_at|date:"d.m.Y H:i" }}</td>
+          <td class="actions">
+            <form method="post" action="/logs/{{ log.id }}/delete/" onsubmit="return confirm('Bu log satırını silmek istediğine emin misin?');">
+              {% csrf_token %}
+              <button type="submit" class="btn-del">Sil</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">{% if filtered %}Filtreye uyan log yok.{% else %}Log yok. Başvuru ekleyince veya aktivite değişince oluşur.{% endif %}</div>
+    {% endif %}
+  </main>
+</body>
+</html>

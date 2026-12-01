@@ -1,0 +1,17 @@
+{
+  "name": "talent-trove-popup-e2e",
+  "private": true,
+  "description": "Talent Trove Chrome eklentisi popup otomasyon testleri",
+  "scripts": {
+    "pretest": "playwright install chromium",
+    "test": "playwright test",
+    "test:all": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "report": "cmd /c start \"\" rapor.html",
+    "export:katalog": "python helpers/export-scenario-xlsx.py"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0"
+  }
+}

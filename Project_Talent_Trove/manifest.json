@@ -1,0 +1,49 @@
+{
+  "manifest_version": 3,
+  "name": "Talent Trove",
+  "version": "0.2.0",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Talent Trove",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "permissions": ["storage", "tabs"],
+  "host_permissions": [
+    "https://*.linkedin.com/*",
+    "http://127.0.0.1:8000/*",
+    "http://localhost:8000/*"
+  ],
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://*.linkedin.com/*"],
+      "js": [
+        "content/text-utils.js",
+        "content/junk.js",
+        "content/scroll.js",
+        "content/section.js",
+        "content/parsers.js",
+        "content/top-card.js",
+        "content/extract.js",
+        "content/messaging.js"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["content/junk.json"],
+      "matches": ["https://*.linkedin.com/*"]
+    }
+  ]
+}

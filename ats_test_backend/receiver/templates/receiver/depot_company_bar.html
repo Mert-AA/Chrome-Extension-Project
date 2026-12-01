@@ -1,0 +1,37 @@
+<style>
+  .depot-company-bar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: #6b7280;
+  }
+  .depot-company-bar label { font-weight: 600; color: #1f2937; }
+  .depot-company-bar select {
+    padding: 6px 10px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 13px;
+    background: #fff;
+  }
+  .depot-company-bar .actor {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #eef0fa;
+    color: #3f51b5;
+    font-weight: 600;
+  }
+</style>
+<form class="depot-company-bar" method="post" action="{% url 'depot_select_company' %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <label for="depotCompanySelect">Şirket</label>
+  <select id="depotCompanySelect" name="company_id" onchange="this.form.submit()">
+    {% for c in depot_company_choices %}
+      <option value="{{ c.id }}" {% if depot_selected_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+    {% endfor %}
+  </select>
+  {% if not depot_all %}<span class="actor">{{ depot_actor_name }}</span>{% endif %}
+</form>

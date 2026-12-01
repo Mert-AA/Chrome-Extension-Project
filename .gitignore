@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+venv/
+.venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local databases / secrets
+*.sqlite3
+.env
+.env.*
+!.env.example
+popup-e2e/users.json
+
+# Local launchers / packaged binaries (kaynak kod yeter)
+*.exe
+*.lnk
+
+# Logs / OS junk
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editors / Cursor local (do not commit)
+.cursor/
+.idea/
+
+# Node (root or nested installs)
+node_modules/
+
+# Playwright / e2e artifacts (also listed in popup-e2e/.gitignore)
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/

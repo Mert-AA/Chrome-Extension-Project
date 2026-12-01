@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Talent Trove — Başvurular</title>
+  <style>
+    :root {
+      --bg: #f4f5f8;
+      --card: #fff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --accent: #4f67d8;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      padding: 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+      text-align: center;
+    }
+    nav.nav { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    nav.nav a {
+      padding: 6px 12px; border-radius: 999px; text-decoration: none;
+      font-size: 13px; font-weight: 600; background: #eef0fa; color: #3f51b5;
+    }
+    nav.nav a.active { background: var(--accent); color: #fff; }
+    h1 { margin: 0; font-size: 18px; }
+    .meta { color: var(--muted); font-size: 13px; }
+    main { padding: 20px 24px 40px; max-width: 1100px; margin: 0 auto; }
+    form.add {
+      display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center; width: 100%;
+    }
+    form.add select, form.inline select {
+      padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; background: #fff;
+    }
+    form.inline select option:disabled { color: #9aa0a6; }
+    .act-pick { position: relative; min-width: 220px; }
+    .act-pick-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    .act-pick-btn {
+      width: 100%; margin: 0; padding: 8px 10px; background: #fff; color: #222;
+      border: 1px solid var(--line); border-radius: 8px; font-size: 13px; font-weight: 400; text-align: left; cursor: pointer;
+    }
+    .act-pick-list {
+      position: fixed; z-index: 40; background: #fff; border: 1px solid var(--line);
+      border-radius: 8px; max-height: 240px; overflow: auto;
+    }
+    .act-pick-item {
+      display: block; width: 100%; margin: 0; padding: 8px 10px; border: none; border-radius: 0;
+      background: #fff; color: #222; font-size: 13px; font-weight: 400; text-align: left; cursor: pointer;
+      transition: none;
+    }
+    .act-pick-item.is-used { color: #9aa0a6; cursor: default; }
+    .act-pick-item:hover, .act-pick-item.is-used:hover { background: #4f67d8; color: #fff; }
+    form.add button, .btn {
+      padding: 8px 14px; border: none; border-radius: 8px; background: var(--accent);
+      color: #fff; font-weight: 600; cursor: pointer; font-size: 13px;
+    }
+    .flash.err {
+      margin: 0 auto 12px; padding: 10px 12px; border-radius: 8px;
+      background: #fdecea; color: #b71c1c; border: 1px solid #ef9a9a; font-size: 13px; text-align: center;
+    }
+    .btn-del {
+      padding: 6px 10px; border: 1px solid #ef9a9a; border-radius: 8px;
+      background: #fdecea; color: #b71c1c; font-weight: 600; font-size: 12px; cursor: pointer;
+    }
+    .btn-undo {
+      padding: 6px 10px; border: 1px solid #f0c36d; border-radius: 8px;
+      background: #fff8e1; color: #8a6d00; font-weight: 600; font-size: 12px; cursor: pointer;
+    }
+    form.inline { display: flex; gap: 6px; align-items: center; margin: 0; }
+    form.inline button { padding: 6px 10px; font-size: 12px; margin: 0; }
+    td.actions { white-space: nowrap; }
+    td.actions .row-actions { display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
+    table {
+      width: 100%; border-collapse: collapse; background: var(--card);
+      border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line); font-size: 13px; vertical-align: middle; }
+    th {
+      background: #f9fafb; color: var(--muted); font-weight: 600; font-size: 12px;
+      text-transform: uppercase; letter-spacing: .02em;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafbff; }
+    .empty { padding: 40px; text-align: center; color: var(--muted); background: var(--card); border-radius: 12px; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    {% include "receiver/depot_company_bar.html" %}
+    <nav class="nav">
+      <a href="/">Adaylar</a>
+      <a href="/jobs/">İşler</a>
+      <a href="/activities/">Aktiviteler</a>
+      <a class="active" href="/applications/">Başvurular</a>
+      <a href="/logs/">Log</a>
+    </nav>
+    <div>
+      <h1>Depo — Başvurular</h1>
+      <div class="meta">{{ total }} kayıt — aday formundan veya iş sayfasından başlatılır</div>
+    </div>
+  </header>
+  <main>
+    {% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+    {% if applications %}
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          {% if depot_all %}<th>Şirket</th>{% endif %}
+          <th>Aday</th>
+          <th>İş</th>
+          <th>Aktivite</th>
+          <th>Oluşturma</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td>{{ app.id }}</td>
+          {% if depot_all %}<td class="meta">{{ app.company.name }}</td>{% endif %}
+          <td><a href="/depot/{{ app.candidate_id }}/">{{ app.candidate.name|default:app.candidate.linkedin_handle }}</a></td>
+          <td><a href="/jobs/{{ app.job_id }}/">{{ app.job.title }}</a></td>
+          <td>
+            <form class="inline" method="post" action="/applications/{{ app.id }}/">
+              {% csrf_token %}
+              <select name="activity_id" required>
+                <option value="">Değiştir… (şu an: {{ app.activity.name }})</option>
+                {% for a in activities %}
+                {% if a.id in app.used_activity_ids %}
+                <option value="{{ a.id }}" disabled>{{ a.name }} (Geçildi)</option>
+                {% else %}
+                <option value="{{ a.id }}">{{ a.name }}</option>
+                {% endif %}
+                {% endfor %}
+              </select>
+              <button type="submit">Kaydet</button>
+            </form>
+          </td>
+          <td class="meta">{{ app.created_at|date:"d.m.Y H:i" }}</td>
+          <td class="actions">
+            <div class="row-actions">
+              <form method="post" action="/applications/{{ app.id }}/undo/" onsubmit="return confirm('{% if app.log_count > 1 %}Son adım geri alınacak ve bir önceki aktivite yüklenecek.{% else %}Bu başvurunun tek adımı var. Geri alınca başvuru kalkar.{% endif %}');">
+                {% csrf_token %}
+                <button type="submit" class="btn-undo">Geri al</button>
+              </form>
+              <form method="post" action="/applications/{{ app.id }}/delete/" onsubmit="return confirm('Bu başvuruyu silmek istediğine emin misin? Logları da silinir.');">
+                {% csrf_token %}
+                <button type="submit" class="btn-del">Sil</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">Başvuru yok. Aday formundan veya iş sayfasından süreç başlat.</div>
+    {% endif %}
+  </main>
+  <script>
+// Geçilmiş satırları özel menüde gösterir: hover mavi, tıklanınca seçilmez.
+function mountActivityPick(select) {
+  if (!select) return;
+  let wrap = select.closest(".act-pick");
+  if (!wrap) {
+    wrap = document.createElement("div");
+    wrap.className = "act-pick";
+    select.parentNode.insertBefore(wrap, select);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "act-pick-btn";
+    const list = document.createElement("div");
+    list.className = "act-pick-list";
+    list.hidden = true;
+    wrap.append(btn, list, select);
+  }
+  select.classList.add("act-pick-native");
+  const btn = wrap.querySelector(".act-pick-btn");
+  const list = wrap.querySelector(".act-pick-list");
+  list.innerHTML = "";
+  [...select.options].forEach((opt) => {
+    const used = !!opt.disabled;
+    const row = document.createElement(used ? "div" : "button");
+    if (!used) row.type = "button";
+    row.className = "act-pick-item" + (used ? " is-used" : "");
+    row.textContent = opt.textContent;
+    if (used) {
+      row.addEventListener("click", (e) => e.stopPropagation());
+    } else {
+      row.addEventListener("click", (e) => {
+        e.stopPropagation();
+        select.value = opt.value;
+        btn.textContent = opt.textContent;
+        list.hidden = true;
+      });
+    }
+    list.append(row);
+  });
+  const cur = select.options[select.selectedIndex];
+  btn.textContent = (cur && cur.textContent) || "";
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const willOpen = list.hidden;
+    document.querySelectorAll(".act-pick-list").forEach((el) => { el.hidden = true; });
+    if (!willOpen) return;
+    const r = btn.getBoundingClientRect();
+    list.style.left = r.left + "px";
+    list.style.top = r.bottom + 4 + "px";
+    list.style.width = r.width + "px";
+    list.hidden = false;
+  });
+}
+document.querySelectorAll("form.inline select").forEach(mountActivityPick);
+document.addEventListener("click", () => {
+  document.querySelectorAll(".act-pick-list").forEach((el) => { el.hidden = true; });
+});
+  </script>
+</body>
+</html>

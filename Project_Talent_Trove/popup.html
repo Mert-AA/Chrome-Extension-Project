@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="tr">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Talent Trove</title>
+  <link rel="stylesheet" href="popup/popup.css" />
+</head>
+
+<body>
+  <div id="appFrame">
+
+  <div class="app-header">
+    <span class="logo-badge"><img src="icons/logo.png" alt="Talent Trove" /></span>
+    <span class="title">Talent Trove</span>
+    <div class="app-header-actions">
+      <button type="button" id="historyRefreshBtn" class="hist-refresh" title="Yenile" aria-label="Yenile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <polyline points="1 20 1 14 7 14"></polyline>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+        </svg>
+      </button>
+      <button type="button" id="jobsRefreshBtn" class="hist-refresh" title="Yenile" aria-label="Yenile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <polyline points="1 20 1 14 7 14"></polyline>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+        </svg>
+      </button>
+      <button type="button" id="jobDetailRefreshBtn" class="hist-refresh" title="Yenile" aria-label="Yenile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <polyline points="1 20 1 14 7 14"></polyline>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+        </svg>
+      </button>
+      <button type="button" id="processesRefreshBtn" class="hist-refresh" title="Yenile" aria-label="Yenile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <polyline points="1 20 1 14 7 14"></polyline>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+        </svg>
+      </button>
+      <button type="button" id="processDetailRefreshBtn" class="hist-refresh" title="Yenile" aria-label="Yenile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <polyline points="1 20 1 14 7 14"></polyline>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <nav id="appTabs" class="app-tabs hidden" aria-label="Sayfalar">
+    <button type="button" data-tab="tarama">Tarama</button>
+    <button type="button" data-tab="adaylar" id="tabAdaylar" class="app-tab-adaylar" aria-label="Adaylar">
+      Adaylar
+      <span id="historyBtnDraftHint" class="app-tab-badge hidden"></span>
+    </button>
+    <button type="button" data-tab="pozisyonlar">Pozisyonlar</button>
+    <button type="button" data-tab="surecler">Süreçler</button>
+    <button type="button" data-tab="cikis" id="logoutBtn" class="app-tab-exit">Çıkış</button>
+  </nav>
+
+  <div class="content">
+
+    <div id="loginView">
+      <h3>Giriş Yap</h3>
+      <input type="email" id="loginEmail" placeholder="E-posta">
+      <input type="password" id="loginPass" placeholder="Şifre">
+      <button id="loginBtn">Giriş</button>
+    </div>
+
+    <div id="mainView" class="hidden">
+      <div class="scrape-cta">
+        <button id="saveDbBtn">Adayı Getir &amp; İncele</button>
+        <div id="saveDbHint" class="batch-add-hint" aria-live="polite"></div>
+      </div>
+      <p class="batch-or">veya profil linklerini sırayla tara</p>
+      <div class="batch-panel">
+        <label for="batchUrlInput">LinkedIn profil URL’si</label>
+        <div class="batch-add-row">
+          <input type="text" id="batchUrlInput" placeholder="https://www.linkedin.com/in/..." autocomplete="off">
+          <button type="button" id="batchAddBtn">Ekle</button>
+          <div id="batchAddHint" class="batch-add-hint" aria-live="polite"></div>
+        </div>
+        <div class="batch-csv-row">
+          <input type="file" id="batchCsvInput" accept=".csv,text/csv,text/plain" hidden>
+          <button type="button" id="batchCsvBtn">CSV yükle</button>
+          <span class="batch-csv-hint">Profil URL’leri veya handle’lar içeren .csv</span>
+        </div>
+        <div id="batchUrlList" class="batch-url-list" aria-live="polite"></div>
+        <p id="batchUrlEmpty" class="batch-url-empty">Henüz link eklenmedi.</p>
+        <button type="button" id="batchClearBtn" class="hidden">Listeyi temizle</button>
+      </div>
+      <button id="batchScrapeBtn" type="button">Listeyi sırayla tara</button>
+    </div>
+
+    <div id="scrapeView" class="hidden">
+      <h3>Tarama sürüyor</h3>
+      <div class="scrape-box">
+        <div class="scrape-label">Durum</div>
+        <p id="scrapeProgressMsg" class="scrape-msg">Veriler çekiliyor...</p>
+      </div>
+      <button id="scrapeCancelBtn" type="button">Taramayı İptal Et</button>
+    </div>
+
+    <div id="historyView" class="hidden">
+      <div id="histFilters" class="hist-filters disabled">
+        <input type="search" id="histSearch" placeholder="Ad veya profil ara..." autocomplete="off">
+        <div class="hist-filter-row">
+          <select id="histFilterStatus" aria-label="Durum filtresi">
+            <option value="all">Tümü (durum)</option>
+            <option value="draft">Taslak</option>
+            <option value="sent">Gönderildi</option>
+          </select>
+          <select id="histFilterDepot" aria-label="Depo filtresi">
+            <option value="all">Tümü (kayıt)</option>
+            <option value="present">Şirkette kayıtlı</option>
+            <option value="absent">Yalnızca taslak</option>
+          </select>
+        </div>
+      </div>
+      <div id="historyList" class="hist-list"></div>
+      <div id="historyBulkBar" class="hist-bulk-bar hidden">
+        <div class="hist-bulk-actions">
+          <button type="button" id="historyBulkScrapeBtn">Tara</button>
+          <div id="historyBulkDelWrap" class="hist-bulk-del-wrap">
+            <button type="button" id="historyBulkDelBtn">Sil</button>
+          </div>
+        </div>
+        <button type="button" id="historyBulkClearBtn">Seçimleri kaldır</button>
+      </div>
+    </div>
+
+    <div id="jobsView" class="hidden">
+      <div id="jobsFilters" class="hist-filters disabled">
+        <input type="search" id="jobsSearch" placeholder="Pozisyon ara..." autocomplete="off">
+      </div>
+      <div id="jobsList" class="hist-list"></div>
+      <div id="jobsAddBar" class="jobs-add-bar disabled">
+        <button type="button" id="jobsAddBtn">Pozisyon Ekle</button>
+      </div>
+    </div>
+
+    <div id="jobDetailView" class="hidden">
+      <div class="hist-header">
+        <button type="button" class="rv-back-btn" id="jobDetailBackBtn">Geri</button>
+        <h3 id="jobDetailTitle">Pozisyon</h3>
+      </div>
+      <div id="jobReqBox" class="job-req-box hidden">
+        <div id="jobReqSummary" class="job-req-summary"></div>
+        <div class="job-req-actions">
+          <button type="button" class="btn-ghost" id="jobReqViewBtn">İncele</button>
+          <button type="button" id="jobReqEditBtn">Düzenle</button>
+        </div>
+      </div>
+      <div id="jobDetailList" class="hist-list"></div>
+      <div id="jobAssignBox" class="jobs-assign hidden">
+        <button type="button" id="jobAssignOpenBtn">Pozisyona Aday Ata</button>
+        <p id="jobAssignHint" class="jobs-assign-hint hidden"></p>
+      </div>
+    </div>
+
+    <div id="processesView" class="hidden">
+      <div id="processesFilters" class="hist-filters disabled">
+        <input type="search" id="processesSearch" placeholder="Ad veya profil ara..." autocomplete="off">
+      </div>
+      <div id="processesList" class="hist-list"></div>
+    </div>
+
+    <div id="processDetailView" class="hidden">
+      <div class="hist-header">
+        <button type="button" class="rv-back-btn" id="processDetailBackBtn">Geri</button>
+        <h3 id="processDetailTitle">Süreç</h3>
+      </div>
+      <div id="processDetailList" class="hist-list"></div>
+    </div>
+
+    <!-- Review / edit form: filled from the crawl, edited by the HR user, then saved. -->
+    <div id="reviewView" class="hidden">
+      <div class="rv-header">
+        <button type="button" class="rv-back-btn rv-back" id="rvBackBtn">Geri</button>
+        <h3>Aday İnceleme</h3>
+      </div>
+
+      <img id="rvImage" class="rv-photo hidden" alt="Profil">
+
+      <label>Ad Soyad</label>
+      <input type="text" id="rvName" placeholder="Ad Soyad">
+
+      <label>E-posta</label>
+      <input type="email" id="rvEmail" placeholder="E-posta">
+
+      <label>Konum</label>
+      <input type="text" id="rvLocation" placeholder="Konum">
+
+      <h4><span>Yetenekler</span></h4>
+      <div id="rvSkills" class="rv-skills"></div>
+      <div class="rv-add-row">
+        <input type="text" id="rvSkillInput" placeholder="Yetenek ekle">
+        <button type="button" id="rvAddSkill" class="rv-mini">+</button>
+      </div>
+
+      <h4><span>Eğitim</span><button type="button" id="rvAddEdu" class="rv-mini">+ Ekle</button></h4>
+      <div id="rvEducation"></div>
+
+      <h4><span>Deneyim</span><button type="button" id="rvAddExp" class="rv-mini">+ Ekle</button></h4>
+      <div id="rvExperience"></div>
+
+      <h4><span>Diller</span><button type="button" id="rvAddLang" class="rv-mini">+ Ekle</button></h4>
+      <div id="rvLanguages"></div>
+
+      <button id="rvSaveBtn">Adayı Kaydet</button>
+      <button type="button" id="rvFetchDepotBtn" class="hidden">Kayıtlı olanı Getir</button>
+      <div id="pipelineStack" class="pipeline-stack locked">
+        <button type="button" class="btn-pipeline" id="startPipelineBtn" disabled>İşe alım süreci başlat</button>
+        <p id="pipelineHint" class="pipeline-hint hidden"></p>
+        <div id="pipelineBlock" class="pipeline-block">
+          <h4><span>İş akışları</span></h4>
+          <div id="pipelineApps">
+            <div class="app-empty">İş akışları yükleniyor...</div>
+          </div>
+        </div>
+      </div>
+
+      <span class="link rv-back">Geri</span>
+    </div>
+
+  </div>
+
+  </div>
+
+  <div id="pipelinePanel" class="panel-overlay hidden" aria-hidden="true">
+    <div class="panel" role="dialog" aria-modal="true">
+      <div class="panel-head">
+        <h3 id="pipelinePanelTitle">İşe alım süreci başlat</h3>
+        <button type="button" class="panel-close" id="pipelinePanelClose" aria-label="Kapat">×</button>
+      </div>
+
+      <div id="pipelineStartForm">
+        <div id="pipelineStartStep1"></div>
+        <div id="pipelineStartStep2" class="hidden">
+          <p class="hint" id="pipelineStartJobHint"></p>
+          <label for="pipelineStartActivity">Aktivite</label>
+          <select id="pipelineStartActivity">
+            <option value="">Aktivite seç…</option>
+          </select>
+          <div class="panel-actions">
+            <button type="button" class="btn-ghost" id="pipelineStartBack">Geri</button>
+            <button type="button" id="pipelineStartSubmit">Başlat</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="jobAppProcessPanel" class="panel-overlay hidden" aria-hidden="true">
+    <div class="panel job-app-process-panel" role="dialog" aria-modal="true">
+      <div class="panel-head">
+        <h3 id="jobAppProcessTitle">Süreç</h3>
+        <button type="button" class="panel-close" id="jobAppProcessClose" aria-label="Kapat">×</button>
+      </div>
+      <div id="jobAppProcessBody"></div>
+    </div>
+  </div>
+
+  <div id="processUpdatePanel" class="panel-overlay hidden" aria-hidden="true">
+    <div class="panel" role="dialog" aria-modal="true">
+      <div class="panel-head">
+        <h3 id="processUpdateTitle">Aktivite güncelle</h3>
+        <button type="button" class="panel-close" id="processUpdateClose" aria-label="Kapat">×</button>
+      </div>
+      <p class="hint" id="processUpdateHint"></p>
+      <label for="processUpdateActivity">Aktivite</label>
+      <select id="processUpdateActivity">
+        <option value="">Aktivite seç…</option>
+      </select>
+      <div class="panel-actions">
+        <button type="button" class="btn-ghost" id="processUpdateCancel">İptal</button>
+        <button type="button" id="processUpdateSubmit">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="jobAssignPanel" class="panel-overlay hidden" aria-hidden="true">
+    <div class="panel" role="dialog" aria-modal="true">
+      <div class="panel-head">
+        <h3 id="jobAssignTitle">Pozisyona Aday Ata</h3>
+        <button type="button" class="panel-close" id="jobAssignClose" aria-label="Kapat">×</button>
+      </div>
+      <div id="jobAssignStep1">
+        <label id="jobAssignMatchWrap" class="job-assign-match hidden">
+          <input type="checkbox" id="jobAssignMatchOnly" checked>
+          <span>Yalnızca gerekliliğe uyan adaylar</span>
+        </label>
+        <input type="search" id="jobAssignFilter" placeholder="Aday ara…" autocomplete="off">
+        <div id="jobAssignCheckList" class="check-list"></div>
+        <p id="jobAssignEmpty" class="hint hidden">Bu şirketteki tüm kayıtlı adaylar bu pozisyona atanmış.</p>
+        <div class="panel-actions">
+          <button type="button" class="btn-ghost" id="jobAssignCancel1">İptal</button>
+          <button type="button" id="jobAssignNext">İleri</button>
+        </div>
+      </div>
+      <div id="jobAssignStep2" class="hidden">
+        <div class="jobs-bulk">
+          <select id="jobAssignBulk" aria-label="Toplu aktivite">
+            <option value="">Hepsine aynı aktivite…</option>
+          </select>
+        </div>
+        <div id="jobAssignRows" class="jobs-assign-rows"></div>
+        <div class="panel-actions">
+          <button type="button" class="btn-ghost" id="jobAssignBack">Geri</button>
+          <button type="button" id="jobAssignSubmit">Ata</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="jobCandidateReviewPanel" class="panel-overlay hidden" aria-hidden="true">
+    <div class="panel job-cand-form-panel" role="dialog" aria-modal="true" aria-labelledby="jobCandidateReviewTitle">
+      <div class="panel-head">
+        <div class="job-cand-review-title-row">
+          <h3 id="jobCandidateReviewTitle">Aday İnceleme</h3>
+          <button type="button" class="hist-open" id="jobCandidateReviewLinkedin" title="LinkedIn profilini aç" aria-label="LinkedIn profilini aç">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="4" fill="currentColor"></rect>
+              <path fill="#fff" d="M7.15 9.15h2.05v7.7H7.15V9.15zm1.02-3.35c.68 0 1.23.55 1.23 1.22s-.55 1.22-1.23 1.22-1.22-.55-1.22-1.22.54-1.22 1.22-1.22zM11.35 9.15h1.95v1.05h.03c.27-.5.94-1.12 1.94-1.12 2.08 0 2.46 1.37 2.46 3.15v4.62h-2.05v-4.1c0-.98-.02-2.23-1.36-2.23-1.36 0-1.57 1.06-1.57 2.16v4.17h-2.05V9.15z"></path>
+            </svg>
+          </button>
+        </div>
+        <button type="button" class="panel-close" id="jobCandidateReviewClose" aria-label="Kapat">×</button>
+      </div>
+      <div id="jobCandidateReviewMount"></div>
+    </div>
+  </div>
+
+  <div id="scrapeReviewPanel" class="panel-overlay hidden" aria-hidden="true">
+    <div class="panel scrape-review-panel" role="dialog" aria-modal="true" aria-labelledby="srTitle">
+      <div class="panel-head">
+        <h3 id="srTitle">Aday İnceleme</h3>
+        <button type="button" class="panel-close" id="srCloseBtn" aria-label="Kapat">×</button>
+      </div>
+      <div id="srTabs" class="rw-tabs hidden" role="tablist" aria-label="Taranan adaylar"></div>
+      <div id="scrapeReviewMount"></div>
+      <div class="rw-footer">
+        <button type="button" id="srSaveBtn">Adayı Kaydet</button>
+        <button type="button" id="srDraftBtn">Adayı Taslak olarak bırak</button>
+        <button type="button" id="srDeleteBtn">Tarama Verisini Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="jobReqPanel" class="panel-overlay hidden" aria-hidden="true">
+    <div class="panel job-req-panel" role="dialog" aria-modal="true">
+      <div class="panel-head">
+        <h3 id="jobReqPanelTitle">Pozisyon gereklilikleri</h3>
+        <button type="button" class="panel-close" id="jobReqClose" aria-label="Kapat">×</button>
+      </div>
+      <div id="jobReqTitleWrap" class="job-req-section">
+        <div class="job-req-section-head">
+          <h4>Pozisyon adı</h4>
+        </div>
+        <label for="jobReqJobTitle">Yeni pozisyon</label>
+        <input type="text" id="jobReqJobTitle" placeholder="Yeni pozisyon…" maxlength="255" autocomplete="off">
+      </div>
+      <section class="job-req-section" aria-labelledby="jobReqSkillsHead">
+        <div class="job-req-section-head">
+          <h4 id="jobReqSkillsHead">Yetenekler</h4>
+        </div>
+        <div class="job-req-mode">
+          <label><input type="radio" name="jobReqSkillsMode" value="and" checked> Tümü gerekli</label>
+          <label><input type="radio" name="jobReqSkillsMode" value="or"> En az biri</label>
+        </div>
+        <div id="jobReqSkills" class="rv-skills"></div>
+        <div class="rv-add-row">
+          <input type="text" id="jobReqSkillInput" placeholder="Yetenek ekle" autocomplete="off">
+          <button type="button" id="jobReqAddSkill" class="rv-mini">+</button>
+        </div>
+      </section>
+      <section class="job-req-section" aria-labelledby="jobReqEduHead">
+        <div class="job-req-section-head">
+          <h4 id="jobReqEduHead">Eğitim</h4>
+          <button type="button" id="jobReqAddEdu" class="rv-mini">+ Ekle</button>
+        </div>
+        <div id="jobReqEducation" class="job-req-section-body" data-empty="Henüz eğitim satırı yok."></div>
+      </section>
+      <section class="job-req-section" aria-labelledby="jobReqWorkHead">
+        <div class="job-req-section-head">
+          <h4 id="jobReqWorkHead">İş yeri <span class="job-req-tag">Şirket / ünvan</span></h4>
+          <button type="button" id="jobReqAddWork" class="rv-mini">+ Ekle</button>
+        </div>
+        <div id="jobReqWork" class="job-req-section-body" data-empty="Henüz iş yeri satırı yok."></div>
+      </section>
+      <section class="job-req-section" aria-labelledby="jobReqLocHead">
+        <div class="job-req-section-head">
+          <h4 id="jobReqLocHead">Konum <span class="job-req-tag">Şehir / ülke</span></h4>
+        </div>
+        <label for="jobReqLocation">Şehir veya ülke</label>
+        <input type="text" id="jobReqLocation" placeholder="Örn. İstanbul" autocomplete="off">
+      </section>
+      <section class="job-req-section" aria-labelledby="jobReqLangHead">
+        <div class="job-req-section-head">
+          <h4 id="jobReqLangHead">Diller</h4>
+          <button type="button" id="jobReqAddLang" class="rv-mini">+ Ekle</button>
+        </div>
+        <div id="jobReqLanguages" class="job-req-section-body" data-empty="Henüz dil satırı yok."></div>
+      </section>
+      <div class="panel-actions">
+        <button type="button" class="btn-ghost" id="jobReqCancel">İptal</button>
+        <button type="button" id="jobReqSubmit">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="jobReqViewPanel" class="panel-overlay hidden" aria-hidden="true">
+    <div class="panel job-req-view-panel" role="dialog" aria-modal="true">
+      <div class="panel-head">
+        <h3>Gereklilikler</h3>
+        <button type="button" class="panel-close" id="jobReqViewCloseX" aria-label="Kapat">×</button>
+      </div>
+      <div id="jobReqViewBody" class="job-req-view-body"></div>
+      <div class="panel-actions">
+        <button type="button" class="btn-ghost" id="jobReqViewClose">Kapat</button>
+        <button type="button" id="jobReqViewEdit">Düzenle</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="capsuleDock" class="capsule-dock" aria-live="polite">
+    <div id="status"></div>
+    <div id="toastDock" class="toast-dock"></div>
+  </div>
+
+  <script src="popup/config.js"></script>
+  <script src="popup/tabs.js"></script>
+  <script src="popup/enrich.js"></script>
+  <script src="popup/form-model.js"></script>
+  <script src="popup/dialogs.js"></script>
+  <script src="popup/form-ui.js"></script>
+  <script src="popup/profile-url.js"></script>
+  <script src="popup/nav-state.js"></script>
+  <script src="popup/history.js"></script>
+  <script src="popup/api.js"></script>
+  <script src="popup/scrape-inbox.js"></script>
+  <script src="popup/scrape-review-panel.js"></script>
+  <script src="popup/pipeline-ui.js"></script>
+  <script src="popup/jobs-ui.js"></script>
+  <script src="popup/processes-ui.js"></script>
+  <script src="popup/history-ui.js"></script>
+  <script src="popup/main.js"></script>
+</body>
+
+</html>

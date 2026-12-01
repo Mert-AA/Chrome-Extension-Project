@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="tr" class="history-layout">
+<head>
+  <meta charset="utf-8" />
+  <title>Süreçler sahnesi</title>
+  <link rel="stylesheet" href="../Project_Talent_Trove/popup/popup.css" />
+  <style>
+    html, body { height: 600px; overflow: hidden; }
+    #appFrame, #popupChrome {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+    }
+    #appFrame { position: relative; }
+    #popupChrome.handover-form .app-header,
+    #popupChrome.handover-form .app-tabs,
+    #popupChrome.handover-form .content {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+    .review-lock {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px;
+    }
+    .review-lock.hidden { display: none; }
+    .review-lock button {
+      width: auto;
+      min-width: 180px;
+      margin: 0;
+      background: #eee;
+      color: #333;
+    }
+    .review-lock button:hover { background: #e0e0e0; }
+    .review-lock p {
+      margin: 6px 0 0;
+      max-width: 240px;
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #222;
+    }
+    /* Süreç kartı .hist-item; liste sütununda flex:1 yüksekliği doldurur. Satır yüksekliği içerik kadar kalsın. */
+    #processesList > .hist-item {
+      flex: 0 0 auto;
+      width: 100%;
+    }
+    #popupChrome.dimmed {
+      filter: blur(1px) brightness(0.72);
+      pointer-events: none;
+    }
+    .scrape-blocker {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(20, 24, 40, 0.4);
+    }
+    .scrape-blocker.hidden { display: none; }
+    .scrape-blocker button {
+      width: auto;
+      min-width: 180px;
+      margin: 0;
+      padding: 10px 22px;
+      background: #eee;
+      color: #333;
+      pointer-events: auto;
+    }
+    .scrape-blocker button:hover { background: #e0e0e0; }
+    .handover-ring {
+      outline: 2px solid #4f67d8;
+      outline-offset: 2px;
+    }
+    button.handover-ring,
+    input.handover-ring,
+    textarea.handover-ring,
+    select.handover-ring {
+      animation: handover-press-blink .25s linear infinite;
+    }
+    input.handover-ring,
+    textarea.handover-ring,
+    select.handover-ring {
+      outline: 2px solid #4f67d8;
+      outline-offset: 2px;
+    }
+    @keyframes handover-press-blink {
+      0%, 49.9% { outline-color: #4f67d8; box-shadow: 0 0 0 3px rgba(79, 103, 216, .35); }
+      50%, 100% { outline-color: transparent; box-shadow: none; }
+    }
+  </style>
+</head>
+<body class="history-layout" data-page="processes">
+  <div id="appFrame">
+    <div id="popupChrome">
+      <div class="app-header">
+        <span class="logo-badge"><img src="../Project_Talent_Trove/icons/logo.png" alt="Talent Trove" /></span>
+        <span class="title">Talent Trove</span>
+        <div class="app-header-actions">
+          <button type="button" id="processesRefreshBtn" class="hist-refresh" title="Yenile" aria-label="Yenile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+          </button>
+          <button type="button" id="processDetailRefreshBtn" class="hist-refresh" title="Yenile" aria-label="Yenile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <nav id="appTabs" class="app-tabs" aria-label="Sayfalar">
+        <button type="button" data-tab="tarama">Tarama</button>
+        <button type="button" data-tab="adaylar">Adaylar</button>
+        <button type="button" data-tab="pozisyonlar">Pozisyonlar</button>
+        <button type="button" data-tab="surecler" class="is-active">Süreçler</button>
+        <button type="button" data-tab="cikis" class="app-tab-exit">Çıkış</button>
+      </nav>
+      <div class="content">
+        <div id="loginView" class="hidden">
+          <h3>Giriş Yap</h3>
+          <input type="email" placeholder="E-posta" autocomplete="off" disabled>
+          <input type="password" placeholder="Şifre" autocomplete="off" disabled>
+          <button type="button" disabled>Giriş</button>
+        </div>
+        <div id="processesView">
+          <div id="processesFilters" class="hist-filters">
+            <input type="search" id="processesSearch" placeholder="Ad veya profil ara..." autocomplete="off">
+          </div>
+          <div id="processesList" class="hist-list"></div>
+        </div>
+        <div id="processDetailView" class="hidden">
+          <div class="hist-header">
+            <button type="button" class="rv-back-btn" id="processDetailBackBtn">Geri</button>
+            <h3 id="processDetailTitle">Süreç</h3>
+          </div>
+          <div id="processDetailList" class="hist-list"></div>
+        </div>
+      </div>
+    </div>
+    <div id="loginBlocker" class="scrape-blocker hidden">
+      <button type="button" id="loginResetBtn">Sahneyi sıfırla</button>
+    </div>
+    <div id="flowLock" class="review-lock hidden">
+      <button type="button" id="flowResetBtn">Sahneyi sıfırla</button>
+      <p>Bu sayfanın iş akışı başka bölümde.</p>
+    </div>
+  </div>
+  <div id="capsuleDock" class="capsule-dock" aria-live="polite">
+    <div id="status"></div>
+    <div id="toastDock" class="toast-dock"></div>
+  </div>
+  <div id="processUpdatePanel" class="panel-overlay hidden" aria-hidden="true">
+    <div class="panel" role="dialog" aria-modal="true">
+      <div class="panel-head">
+        <h3 id="processUpdateTitle">Aktivite güncelle</h3>
+        <button type="button" class="panel-close" id="processUpdateClose" aria-label="Kapat">×</button>
+      </div>
+      <p class="hint" id="processUpdateHint"></p>
+      <label for="processUpdateActivity">Aktivite</label>
+      <select id="processUpdateActivity">
+        <option value="">Aktivite seç…</option>
+      </select>
+      <div class="panel-actions">
+        <button type="button" class="btn-ghost" id="processUpdateCancel">İptal</button>
+        <button type="button" id="processUpdateSubmit">Kaydet</button>
+      </div>
+    </div>
+  </div>
+  <script src="stage-play.js"></script>
+  <script src="surecler-stage.js?v=5"></script>
+</body>
+</html>

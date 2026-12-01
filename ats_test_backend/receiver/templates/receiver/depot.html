@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Talent Trove — Depo</title>
+  <style>
+    :root {
+      --bg: #f4f5f8;
+      --card: #fff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --accent: #4f67d8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      padding: 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+      text-align: center;
+    }
+    nav.nav {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    nav.nav a {
+      padding: 6px 12px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      background: #eef0fa;
+      color: #3f51b5;
+    }
+    nav.nav a.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    h1 {
+      margin: 0;
+      font-size: 18px;
+    }
+    .meta { color: var(--muted); font-size: 13px; }
+    main { padding: 20px 24px 40px; max-width: 1100px; margin: 0 auto; }
+    form.search {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+    form.search input {
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      min-width: 260px;
+      font-size: 14px;
+    }
+    form.search button, .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .btn.secondary { background: #e5e7eb; color: #333; }
+    .btn-del {
+      padding: 6px 10px;
+      border: 1px solid #ef9a9a;
+      border-radius: 8px;
+      background: #fdecea;
+      color: #b71c1c;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-del:hover { background: #f8d7da; }
+    td.actions { width: 1%; white-space: nowrap; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      vertical-align: top;
+    }
+    th {
+      background: #f9fafb;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafbff; }
+    a { color: var(--accent); }
+    .handle {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+    }
+    .empty {
+      padding: 40px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--card);
+      border-radius: 12px;
+    }
+    .flash {
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .flash.err { background: #fdecea; color: #b71c1c; border: 1px solid #ef9a9a; }
+  </style>
+</head>
+<body>
+  <header>
+    {% include "receiver/depot_company_bar.html" %}
+    <nav class="nav">
+      <a class="active" href="/">Adaylar</a>
+      <a href="/jobs/">İşler</a>
+      <a href="/activities/">Aktiviteler</a>
+      <a href="/applications/">Başvurular</a>
+      <a href="/logs/">Log</a>
+    </nav>
+    <div>
+      <h1>Depo — Adaylar</h1>
+      <div class="meta">
+        {% if q %}
+          Filtre: “{{ q }}” — {{ count }} / {{ total }} kayıt
+        {% else %}
+          {{ total }} kayıt (SQLite)
+        {% endif %}
+      </div>
+    </div>
+    <form class="search" method="get" action="/">
+      <input type="search" name="q" value="{{ q }}" placeholder="Ad, e-posta veya handle…">
+      <button type="submit">Ara</button>
+      <a class="btn secondary" href="{% if q %}/?q={{ q|urlencode }}{% else %}/{% endif %}">Yenile</a>
+      {% if q %}<a class="btn secondary" href="/">Temizle</a>{% endif %}
+    </form>
+  </header>
+
+  <main>
+    {% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+    {% if candidates %}
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          {% if depot_all %}<th>Şirket</th>{% endif %}
+          <th>Ad</th>
+          <th>E-posta</th>
+          <th>Handle</th>
+          <th>Profil URL</th>
+          <th>Güncelleme</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in candidates %}
+        <tr>
+          <td><a href="/depot/{{ c.id }}/">{{ c.id }}</a></td>
+          {% if depot_all %}<td class="meta">{{ c.company.name }}</td>{% endif %}
+          <td><a href="/depot/{{ c.id }}/">{{ c.name|default:"—" }}</a></td>
+          <td>{{ c.email|default:"—" }}</td>
+          <td class="handle">/{{ c.linkedin_handle }}</td>
+          <td><a href="{{ c.profile_url }}" target="_blank" rel="noopener">{{ c.profile_url }}</a></td>
+          <td class="meta">{{ c.updated_at|date:"d.m.Y H:i" }}</td>
+          <td class="actions">
+            {% if c.application_count %}
+            <button
+              type="button"
+              class="btn-del"
+              onclick="alert('Bu adayın iş başvurusu var. Silmek için önce başvurularını kaldırın.');"
+            >Sil</button>
+            {% else %}
+            <form method="post" action="/depot/{{ c.id }}/delete/" onsubmit="return confirm('Bu adayı depodan silmek istediğine emin misin?\n/{{ c.linkedin_handle }}');">
+              {% csrf_token %}
+              <button type="submit" class="btn-del">Sil</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">Kayıt yok. Eklentiden kaydet veya <code>manage.py import_candidates</code> çalıştır.</div>
+    {% endif %}
+  </main>
+</body>
+</html>

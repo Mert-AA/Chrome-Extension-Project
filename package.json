@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "scripts": {
+    "test": "npm test --prefix popup-e2e",
+    "test:headed": "npm run test:headed --prefix popup-e2e",
+    "report": "npm run report --prefix popup-e2e"
+  }
+}
